@@ -87,6 +87,10 @@ st.markdown("""
 
 if "input_text" not in st.session_state:
     st.session_state.input_text = ""
-
 c1, c2, c3 = st.columns([1, 1, 1])
 if c1.button("Test Spam", use_container_width=True):
+    st.session_state.input_text = "URGENT: You won a $1,000,000 cash prize. Send your bank details now at http://claim-now.com."
+if c2.button("Test Normal", use_container_width=True):
+    st.session_state.input_text = "Hi team, our weekly sync is moved to 11:00 AM tomorrow. Please review the code before joining."
+if c3.button("Clear", use_container_width=True):
+    st.session_state.input_text = ""
