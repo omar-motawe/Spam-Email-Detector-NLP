@@ -11,16 +11,46 @@ import numpy as np
 import streamlit as st
 from tensorflow.keras.models import load_model
 
-st.set_page_config(page_title="SpamShield Console", layout="wide")
+st.set_page_config(page_title="SpamShield AI", layout="centered")
 
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] { background-color: #f1f5f9; color: #0f172a; }
-[data-testid="column"] { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 20px !important; }
-.nav { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 20px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
-.card-spam { background: #fef2f2; border-left: 4px solid #dc2626; color: #991b1b; padding: 15px; border-radius: 8px; margin-bottom: 12px; }
-.card-ham { background: #f0fdf4; border-left: 4px solid #16a34a; color: #166534; padding: 15px; border-radius: 8px; margin-bottom: 12px; }
-.card-idle { background: #f8fafc; border-left: 4px solid #64748b; color: #334155; padding: 15px; border-radius: 8px; }
+[data-testid="stAppViewContainer"] {
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 45%, #090d16 100%);
+    color: #f8fafc;
+}
+[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 720px; padding-top: 3rem; }
+.glass-box {
+    background: rgba(30, 41, 59, 0.45);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+.stTextArea textarea {
+    background: rgba(15, 23, 42, 0.7) !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    border-radius: 10px !important;
+}
+div.stButton > button[kind="primary"] {
+    background: #f8fafc;
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+div.stButton > button[kind="primary"]:hover { background: #e2e8f0; }
+div.stButton > button[kind="secondary"] {
+    background: rgba(30, 41, 59, 0.6);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 8px;
+}
+.res-spam { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; padding: 16px; border-radius: 10px; }
+.res-ham { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; padding: 16px; border-radius: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -37,8 +67,7 @@ def preprocess_text(text):
     tokens = [t for t in tokens if t not in stop_words]
     stemmer = PorterStemmer()
     tokens = [stemmer.stem(t) for t in tokens]
-    cleaned = re.sub(r"http\S+|www\S+|\d+", "", " ".join(tokens))
-    return cleaned
+    return re.sub(r"http\S+|www\S+|\d+", "", " ".join(tokens))
 
 @st.cache_resource
 def load_ai_models():
@@ -48,52 +77,16 @@ def load_ai_models():
 
 model, tfidf_vectorizer = load_ai_models()
 
-st.markdown('<div class="nav"><b>SpamShield Console</b><span style="color:#475569;font-size:13px;">TF-IDF + Neural Network</span></div>', unsafe_allow_html=True)
+st.markdown("""
+<div style="text-align:center; margin-bottom: 24px;">
+    <span style="font-size:12px; letter-spacing:1.5px; color:#94a3b8; text-transform:uppercase;">NLP Threat Intelligence</span>
+    <h2 style="margin:4px 0; font-weight:700; color:#f8fafc;">SpamShield Classifier</h2>
+    <p style="color:#94a3b8; font-size:14px;">Deep Learning inspection engine for email and SMS payloads</p>
+</div>
+""", unsafe_allow_html=True)
 
 if "input_text" not in st.session_state:
     st.session_state.input_text = ""
 
-left_col, right_col = st.columns([1.1, 1], gap="large")
-
-with left_col:
-    st.subheader("1. Message Input")
-    b1, b2, b3 = st.columns(3)
-    if b1.button("Spam Sample", use_container_width=True):
-        st.session_state.input_text = "CONGRATULATIONS! You won a $1,000,000 cash grant. Reply with your bank details immediately at http://claim-now.com."
-    if b2.button("Normal Sample", use_container_width=True):
-        st.session_state.input_text = "Hi team, our weekly sync is moved to 11:00 AM tomorrow. Please review the pull request before joining."
-    if b3.button("Clear", use_container_width=True):
-        st.session_state.input_text = ""
-
-    user_message = st.text_area("Message", value=st.session_state.input_text, height=190, label_visibility="collapsed", placeholder="Paste email or SMS text here...")
-    analyze_btn = st.button("Analyze Message", type="primary", use_container_width=True)
-
-with right_col:
-    st.subheader("2. Classification Telemetry")
-    if analyze_btn and user_message.strip():
-        t0 = time.perf_counter()
-        cleaned = preprocess_text(user_message)
-        vec = tfidf_vectorizer.transform([cleaned]).toarray()
-        prob = float(model.predict(vec, verbose=0)[0][0])
-        ms = (time.perf_counter() - t0) * 1000
-
-        is_spam = prob >= 0.5
-        conf = prob if is_spam else (1.0 - prob)
-
-        if is_spam:
-            st.markdown('<div class="card-spam"><b>VERDICT: SPAM / MALICIOUS</b><br><small>High probability of unsolicited or phishing content.</small></div>', unsafe_allow_html=True)
-        else:
-            st.markdown('<div class="card-ham"><b>VERDICT: LEGITIMATE (HAM)</b><br><small>Matches normal communication patterns.</small></div>', unsafe_allow_html=True)
-
-        st.progress(min(max(conf, 0.0), 1.0))
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Confidence", f"{conf * 100:.1f}%")
-        m2.metric("Tokens", len(cleaned.split()))
-        m3.metric("Latency", f"{ms:.0f} ms")
-        st.code(cleaned if cleaned else "No valid tokens", language="text")
-    elif analyze_btn:
-        st.warning("Please enter text first.")
-    else:
-        st.markdown('<div class="card-idle"><b>Awaiting Input Payload</b><br><small>Load a sample or paste text on the left and click Analyze Message.</small></div>', unsafe_allow_html=True)
-
-st.caption("Engineered by Omar Abdallh Motawe")
+c1, c2, c3 = st.columns([1, 1, 1])
+if c1.button("Test Spam", use_container_width=True):
