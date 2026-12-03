@@ -16,10 +16,10 @@ st.set_page_config(page_title="Email Spam Classifier", layout="centered")
 st.markdown("""
 <style>
 [data-testid="stAppViewContainer"] {
-    background-color: #e9eef4;
-    background-image: radial-gradient(#bcc8d6 1.1px, transparent 1.1px);
+    background-color: #11161d;
+    background-image: radial-gradient(#26303f 1.1px, transparent 1.1px);
     background-size: 22px 22px;
-    color: #0f172a;
+    color: #f1f5f9;
 }
 [data-testid="stHeader"] { background: transparent; }
 .block-container {
@@ -28,19 +28,19 @@ st.markdown("""
     padding-bottom: 2.5rem;
 }
 .header-box {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: #18202c;
+    border: 1px solid #2d3748;
     border-radius: 14px;
     padding: 24px 28px;
     margin-bottom: 18px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     text-align: center;
 }
 .pill {
     display: inline-block;
-    background: #e0e7ff;
-    color: #1e40af;
-    border: 1px solid #c7d2fe;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.35);
     font-size: 11.5px;
     font-weight: 600;
     padding: 3px 12px;
@@ -49,52 +49,54 @@ st.markdown("""
     margin-bottom: 8px;
 }
 .stTextArea textarea {
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
-    border: 1.5px solid #94a3b8 !important;
+    background-color: #18202c !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #334155 !important;
     border-radius: 10px !important;
     font-size: 14.5px !important;
 }
 .stTextArea textarea:focus {
-    background-color: #ffffff !important;
-    border-color: #1d4ed8 !important;
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12) !important;
+    background-color: #1e293b !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
 }
 div.stButton > button[kind="primary"] {
-    background-color: #1e293b;
-    color: #f8fafc;
+    background-color: #2563eb;
+    color: #ffffff;
     border: none;
     border-radius: 9px;
     font-weight: 600;
     padding: 0.55rem 1rem;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
 }
 div.stButton > button[kind="primary"]:hover {
-    background-color: #0f172a;
+    background-color: #1d4ed8;
 }
 div.stButton > button[kind="secondary"] {
-    background-color: #f8fafc;
-    color: #1e293b;
-    border: 1px solid #94a3b8;
+    background-color: #18202c;
+    color: #cbd5e1;
+    border: 1px solid #334155;
     border-radius: 8px;
     font-weight: 500;
 }
 div.stButton > button[kind="secondary"]:hover {
-    background-color: #e2e8f0;
+    background-color: #243042;
+    border-color: #475569;
+    color: #ffffff;
 }
 .res-spam {
-    background: #fee2e2;
-    border: 1px solid #fca5a5;
-    border-left: 5px solid #dc2626;
-    color: #7f1d1d;
+    background: rgba(220, 38, 38, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    border-left: 5px solid #ef4444;
+    color: #fecaca;
     padding: 16px 18px;
     border-radius: 10px;
 }
 .res-ham {
-    background: #dcfce7;
-    border: 1px solid #86efac;
-    border-left: 5px solid #16a34a;
-    color: #14532d;
+    background: rgba(22, 163, 74, 0.14);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    border-left: 5px solid #22c55e;
+    color: #bbf7d0;
     padding: 16px 18px;
     border-radius: 10px;
 }
@@ -105,8 +107,8 @@ div.stButton > button[kind="secondary"]:hover {
     margin-top: 14px;
 }
 .metric-card {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: #18202c;
+    border: 1px solid #2d3748;
     border-radius: 10px;
     padding: 14px 16px;
     text-align: center;
@@ -114,13 +116,13 @@ div.stButton > button[kind="secondary"]:hover {
 .metric-title {
     font-size: 12.5px;
     font-weight: 600;
-    color: #475569;
+    color: #94a3b8;
     margin-bottom: 4px;
 }
 .metric-value {
     font-size: 22px;
     font-weight: 700;
-    color: #0f172a;
+    color: #f8fafc;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -151,8 +153,8 @@ model, tfidf_vectorizer = load_ai_models()
 st.markdown("""
 <div class="header-box">
     <span class="pill">NLP & DEEP LEARNING MODEL</span>
-    <h2 style="margin:2px 0 6px 0; font-weight:700; color:#0f172a;">Email Spam Classifier</h2>
-    <p style="color:#475569; font-size:14.5px; margin:0;">
+    <h2 style="margin:2px 0 6px 0; font-weight:700; color:#f8fafc;">Email Spam Classifier</h2>
+    <p style="color:#94a3b8; font-size:14.5px; margin:0;">
         Automated detection of spam and phishing messages using TF-IDF & Neural Networks
     </p>
 </div>
@@ -217,4 +219,4 @@ if analyze_btn:
         </div>
         """, unsafe_allow_html=True)
 
-st.markdown('<p style="text-align:center; color:#475569; font-size:12.5px; margin-top:36px;">Developed by Omar Abdallh Motawe</p>', unsafe_allow_html=True)
+st.markdown('<p style="text-align:center; color:#64748b; font-size:12.5px; margin-top:36px;">Developed by Omar Abdallh Motawe</p>', unsafe_allow_html=True)
