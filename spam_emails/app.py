@@ -1,8 +1,6 @@
 import base64
-import os
 import re
 import string
-import joblib
 import nltk
 from nltk.corpus import stopwords
 from nltk.stem import PorterStemmer
@@ -10,6 +8,14 @@ from nltk.tokenize import word_tokenize
 import numpy as np
 import streamlit as st
 from tensorflow.keras.models import load_model
+import os
+import joblib
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# مثال للتحميل من نفس فولدر app.py
+model = joblib.load(os.path.join(BASE_DIR, 'اسم_ملف_الموديل.pkl'))
+vectorizer = joblib.load(os.path.join(BASE_DIR, 'اسم_ملف_الفيكتورايزر.pkl'))
 
 # 1. إعدادات الصفحة (لازم تفضل أول أمر بيترسم في Streamlit)
 st.set_page_config(
