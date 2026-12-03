@@ -11,46 +11,94 @@ import numpy as np
 import streamlit as st
 from tensorflow.keras.models import load_model
 
-st.set_page_config(page_title="SpamShield AI", layout="centered")
+st.set_page_config(page_title="InboxGuard | Email & SMS Classifier", layout="centered")
 
 st.markdown("""
 <style>
 [data-testid="stAppViewContainer"] {
-    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 45%, #090d16 100%);
-    color: #f8fafc;
+    background-color: #f8fafc;
+    background-image: radial-gradient(#cbd5e1 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: #0f172a;
 }
 [data-testid="stHeader"] { background: transparent; }
-.block-container { max-width: 720px; padding-top: 3rem; }
-.glass-box {
-    background: rgba(30, 41, 59, 0.45);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(148, 163, 184, 0.15);
+.block-container {
+    max-width: 720px;
+    padding-top: 2.8rem;
+    padding-bottom: 2.5rem;
+}
+.header-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: 14px;
-    padding: 24px;
+    padding: 24px 28px;
     margin-bottom: 18px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    text-align: center;
+}
+.pill {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
 }
 .stTextArea textarea {
-    background: rgba(15, 23, 42, 0.7) !important;
-    color: #f1f5f9 !important;
-    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
     border-radius: 10px !important;
+    font-size: 14.5px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+}
+.stTextArea textarea:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
 }
 div.stButton > button[kind="primary"] {
-    background: #f8fafc;
-    color: #0f172a;
+    background-color: #2563eb;
+    color: #ffffff;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
     font-weight: 600;
+    padding: 0.55rem 1rem;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
 }
-div.stButton > button[kind="primary"]:hover { background: #e2e8f0; }
+div.stButton > button[kind="primary"]:hover {
+    background-color: #1d4ed8;
+}
 div.stButton > button[kind="secondary"] {
-    background: rgba(30, 41, 59, 0.6);
-    color: #cbd5e1;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background-color: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
+    font-weight: 500;
 }
-.res-spam { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; padding: 16px; border-radius: 10px; }
-.res-ham { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; padding: 16px; border-radius: 10px; }
+div.stButton > button[kind="secondary"]:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+.res-spam {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 5px solid #dc2626;
+    color: #991b1b;
+    padding: 16px 18px;
+    border-radius: 10px;
+}
+.res-ham {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 5px solid #16a34a;
+    color: #166534;
+    padding: 16px 18px;
+    border-radius: 10px;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -78,19 +126,59 @@ def load_ai_models():
 model, tfidf_vectorizer = load_ai_models()
 
 st.markdown("""
-<div style="text-align:center; margin-bottom: 24px;">
-    <span style="font-size:12px; letter-spacing:1.5px; color:#94a3b8; text-transform:uppercase;">NLP Threat Intelligence</span>
-    <h2 style="margin:4px 0; font-weight:700; color:#f8fafc;">SpamShield Classifier</h2>
-    <p style="color:#94a3b8; font-size:14px;">Deep Learning inspection engine for email and SMS payloads</p>
+<div class="header-box">
+    <span class="pill">REAL-TIME NLP FILTER</span>
+    <h2 style="margin:2px 0 6px 0; font-weight:700; color:#0f172a;">InboxGuard</h2>
+    <p style="color:#475569; font-size:14.5px; margin:0;">
+        Smart Email & SMS Spam Classifier powered by Deep Learning
+    </p>
 </div>
 """, unsafe_allow_html=True)
 
 if "input_text" not in st.session_state:
     st.session_state.input_text = ""
+
 c1, c2, c3 = st.columns([1, 1, 1])
-if c1.button("Test Spam", use_container_width=True):
+if c1.button("Try Spam Sample", use_container_width=True):
     st.session_state.input_text = "URGENT: You won a $1,000,000 cash prize. Send your bank details now at http://claim-now.com."
-if c2.button("Test Normal", use_container_width=True):
+if c2.button("Try Normal Sample", use_container_width=True):
     st.session_state.input_text = "Hi team, our weekly sync is moved to 11:00 AM tomorrow. Please review the code before joining."
 if c3.button("Clear", use_container_width=True):
     st.session_state.input_text = ""
+
+user_message = st.text_area(
+    "Message",
+    value=st.session_state.input_text,
+    height=150,
+    label_visibility="collapsed",
+    placeholder="Paste any email or SMS text here to check if it is Spam or Safe..."
+)
+
+analyze_btn = st.button("Scan Message", type="primary", use_container_width=True)
+
+if analyze_btn:
+    if not user_message.strip():
+        st.warning("Please enter or select a message first.")
+    else:
+        t0 = time.perf_counter()
+        cleaned = preprocess_text(user_message)
+        vec = tfidf_vectorizer.transform([cleaned]).toarray()
+        prob = float(model.predict(vec, verbose=0)[0][0])
+        ms = (time.perf_counter() - t0) * 1000
+
+        is_spam = prob >= 0.5
+        conf = prob if is_spam else (1.0 - prob)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        if is_spam:
+            st.markdown('<div class="res-spam"><b>Spam Detected</b> — This message looks like a promotional scam or phishing attempt.</div>', unsafe_allow_html=True)
+        else:
+            st.markdown('<div class="res-ham"><b>Safe Message (Ham)</b> — No spam or suspicious patterns were found.</div>', unsafe_allow_html=True)
+
+        st.progress(min(max(conf, 0.0), 1.0))
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Confidence", f"{conf * 100:.1f}%")
+        m2.metric("Tokens Analyzed", len(cleaned.split()))
+        m3.metric("Scan Time", f"{ms:.0f} ms")
+
+st.markdown('<p style="text-align:center; color:#64748b; font-size:12.5px; margin-top:36px;">Developed by Omar Abdallh Motawe</p>', unsafe_allow_html=True)
