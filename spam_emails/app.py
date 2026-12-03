@@ -11,13 +11,13 @@ import numpy as np
 import streamlit as st
 from tensorflow.keras.models import load_model
 
-st.set_page_config(page_title="InboxGuard | Email & SMS Classifier", layout="centered")
+st.set_page_config(page_title="Email Spam Classifier", layout="centered")
 
 st.markdown("""
 <style>
 [data-testid="stAppViewContainer"] {
-    background-color: #f8fafc;
-    background-image: radial-gradient(#cbd5e1 1.1px, transparent 1.1px);
+    background-color: #e9eef4;
+    background-image: radial-gradient(#bcc8d6 1.1px, transparent 1.1px);
     background-size: 22px 22px;
     color: #0f172a;
 }
@@ -28,19 +28,19 @@ st.markdown("""
     padding-bottom: 2.5rem;
 }
 .header-box {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
     border-radius: 14px;
     padding: 24px 28px;
     margin-bottom: 18px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     text-align: center;
 }
 .pill {
     display: inline-block;
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
+    background: #e0e7ff;
+    color: #1e40af;
+    border: 1px solid #c7d2fe;
     font-size: 11.5px;
     font-weight: 600;
     padding: 3px 12px;
@@ -49,55 +49,78 @@ st.markdown("""
     margin-bottom: 8px;
 }
 .stTextArea textarea {
-    background-color: #ffffff !important;
+    background-color: #f8fafc !important;
     color: #0f172a !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1.5px solid #94a3b8 !important;
     border-radius: 10px !important;
     font-size: 14.5px !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03) !important;
 }
 .stTextArea textarea:focus {
-    border-color: #2563eb !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    background-color: #ffffff !important;
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12) !important;
 }
 div.stButton > button[kind="primary"] {
-    background-color: #2563eb;
-    color: #ffffff;
+    background-color: #1e293b;
+    color: #f8fafc;
     border: none;
     border-radius: 9px;
     font-weight: 600;
     padding: 0.55rem 1rem;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
 }
 div.stButton > button[kind="primary"]:hover {
-    background-color: #1d4ed8;
+    background-color: #0f172a;
 }
 div.stButton > button[kind="secondary"] {
-    background-color: #ffffff;
-    color: #334155;
-    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: #1e293b;
+    border: 1px solid #94a3b8;
     border-radius: 8px;
     font-weight: 500;
 }
 div.stButton > button[kind="secondary"]:hover {
-    background-color: #f1f5f9;
-    border-color: #94a3b8;
+    background-color: #e2e8f0;
 }
 .res-spam {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
     border-left: 5px solid #dc2626;
-    color: #991b1b;
+    color: #7f1d1d;
     padding: 16px 18px;
     border-radius: 10px;
 }
 .res-ham {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
+    background: #dcfce7;
+    border: 1px solid #86efac;
     border-left: 5px solid #16a34a;
-    color: #166534;
+    color: #14532d;
     padding: 16px 18px;
     border-radius: 10px;
+}
+.metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+}
+.metric-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+}
+.metric-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 4px;
+}
+.metric-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -127,10 +150,10 @@ model, tfidf_vectorizer = load_ai_models()
 
 st.markdown("""
 <div class="header-box">
-    <span class="pill">REAL-TIME NLP FILTER</span>
-    <h2 style="margin:2px 0 6px 0; font-weight:700; color:#0f172a;">InboxGuard</h2>
+    <span class="pill">NLP & DEEP LEARNING MODEL</span>
+    <h2 style="margin:2px 0 6px 0; font-weight:700; color:#0f172a;">Email Spam Classifier</h2>
     <p style="color:#475569; font-size:14.5px; margin:0;">
-        Smart Email & SMS Spam Classifier powered by Deep Learning
+        Automated detection of spam and phishing messages using TF-IDF & Neural Networks
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -171,14 +194,27 @@ if analyze_btn:
 
         st.markdown("<br>", unsafe_allow_html=True)
         if is_spam:
-            st.markdown('<div class="res-spam"><b>Spam Detected</b> — This message looks like a promotional scam or phishing attempt.</div>', unsafe_allow_html=True)
+            st.markdown('<div class="res-spam"><b>Spam Detected</b> — This message matches promotional spam or phishing patterns.</div>', unsafe_allow_html=True)
         else:
-            st.markdown('<div class="res-ham"><b>Safe Message (Ham)</b> — No spam or suspicious patterns were found.</div>', unsafe_allow_html=True)
+            st.markdown('<div class="res-ham"><b>Not Spam (Safe Message)</b> — No suspicious or spam indicators detected.</div>', unsafe_allow_html=True)
 
         st.progress(min(max(conf, 0.0), 1.0))
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Confidence", f"{conf * 100:.1f}%")
-        m2.metric("Tokens Analyzed", len(cleaned.split()))
-        m3.metric("Scan Time", f"{ms:.0f} ms")
 
-st.markdown('<p style="text-align:center; color:#64748b; font-size:12.5px; margin-top:36px;">Developed by Omar Abdallh Motawe</p>', unsafe_allow_html=True)
+        st.markdown(f"""
+        <div class="metrics-row">
+            <div class="metric-card">
+                <div class="metric-title">Confidence</div>
+                <div class="metric-value">{conf * 100:.1f}%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Tokens Analyzed</div>
+                <div class="metric-value">{len(cleaned.split())}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Scan Time</div>
+                <div class="metric-value">{ms:.0f} ms</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+st.markdown('<p style="text-align:center; color:#475569; font-size:12.5px; margin-top:36px;">Developed by Omar Abdallh Motawe</p>', unsafe_allow_html=True)
