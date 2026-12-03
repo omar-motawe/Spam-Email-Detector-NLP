@@ -8,6 +8,7 @@ from nltk.tokenize import word_tokenize
 import numpy as np
 import streamlit as st
 from tensorflow.keras.models import load_model
+import tensorflow as tf
 import os
 import joblib
 
