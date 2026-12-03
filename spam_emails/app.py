@@ -113,10 +113,7 @@ if check_btn:
             st.markdown("---")
             if prediction_class == 1:
                 st.error("🚨 **تنبيه: هذه الرسالة مزعجة (Spam Email / SMS)**")
-                st.write(
-                    f"**نسبة التأكد:** `{prediction_prob * 100:.1f}%` أن الرسالة مزعجة."
-                )
+                st.write(f"**نسبة التأكد:** `{prediction_prob * 100:.1f}%` أن الرسالة مزعجة.")
             else:
                 st.success("✅ **هذه الرسالة عادية وآمنة (Ham / Normal Message)**")
-                st.write(
-                    f"**نسبة التأكد:** `{(1 - prediction_prob) * 100:.1f}%` أن الرسالة
+                st.write(f"**نسبة التأكد:** `{(1 - prediction_prob) * 100:.1f}%` أن الرسالة آمنة.")
