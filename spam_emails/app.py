@@ -13,9 +13,8 @@ import joblib
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# مثال للتحميل من نفس فولدر app.py
-model = joblib.load(os.path.join(BASE_DIR, 'اسم_ملف_الموديل.pkl'))
-vectorizer = joblib.load(os.path.join(BASE_DIR, 'اسم_ملف_الفيكتورايزر.pkl'))
+model = tf.keras.models.load_model(os.path.join(BASE_DIR, 'emails.keras'))
+vectorizer = joblib.load(os.path.join(BASE_DIR, 'tfidf_vectorizer.pkl'))
 
 # 1. إعدادات الصفحة (لازم تفضل أول أمر بيترسم في Streamlit)
 st.set_page_config(
